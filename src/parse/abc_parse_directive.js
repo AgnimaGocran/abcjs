@@ -872,6 +872,12 @@ var parseDirective = {};
 					tuneBuilder.changeVoiceColor(multilineVars.currentVoice.color);
 				}
 				return null;
+			case "slurcolor":
+				// Цвет только лиг/связок: notes/stems остаются текущего цвета.
+				if (tokens.length === 0)
+					return "slurcolor requires one string as a parameter";
+				tune.formatting.slurColor = tokens.map(function (token) { return token.token; }).join("");
+				return null;
 			case "vskip":
 				var vskip = Math.round(getRequiredMeasurement(cmd, tokens));
 				if (vskip.error)

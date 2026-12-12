@@ -114,6 +114,7 @@ EngraverController.prototype.engraveABC = function (abctunes, tuneNumber, lineOf
 			tuneNumber = i;
 		this.getFontAndAttr = new GetFontAndAttr(abctunes[i].formatting, this.classes);
 		this.getTextSize = new GetTextSize(this.getFontAndAttr, this.renderer.paper);
+		this.renderer.slurColor = abctunes[i].formatting.slurColor;
 		this.engraveTune(abctunes[i], tuneNumber, lineOffset);
 	}
 };

@@ -4421,14 +4421,24 @@ var parseDirective = {};
         }
         return null;
       case "voicecolor":
-        if (tokens.length !== 1)
-          // this could either be of type alpha or quote, but it's ok if it is a number
-          return "voicecolor requires one string as a parameter";
-        var voiceColor = tokens.shift();
+        // Цвет — CSS-значение: красное имя (red), hex (#009EE3) или
+        // функция rgb(...). Токенизатор режет hex/функции на несколько
+        // токенов, поэтому склеиваем их без пробелов обратно.
+        if (tokens.length === 0) return "voicecolor requires one string as a parameter";
+        var voiceColor = tokens.map(function (token) {
+          return token.token;
+        }).join('');
         if (multilineVars.currentVoice) {
-          multilineVars.currentVoice.color = voiceColor.token;
+          multilineVars.currentVoice.color = voiceColor;
           tuneBuilder.changeVoiceColor(multilineVars.currentVoice.color);
         }
+        return null;
+      case "slurcolor":
+        // Цвет только лиг/связок: notes/stems остаются текущего цвета.
+        if (tokens.length === 0) return "slurcolor requires one string as a parameter";
+        tune.formatting.slurColor = tokens.map(function (token) {
+          return token.token;
+        }).join("");
         return null;
       case "vskip":
         var vskip = Math.round(getRequiredMeasurement(cmd, tokens));
@@ -25216,7 +25226,7 @@ var drawArc = function drawArc(renderer, x1, x2, pitch1, pitch2, above, klass, i
     var pathString2 = sprintf("M %f %f C %f %f %f %f %f %f", x1, y1, controlx1, controly1, controlx2, controly2, x2, y2);
     ret = renderer.paper.path({
       path: pathString2,
-      stroke: renderer.foregroundColor,
+      stroke: renderer.slurColor || renderer.foregroundColor,
       fill: "none",
       'stroke-dasharray': "5 5",
       'class': renderer.controller.classes.generate(klass),
@@ -25227,7 +25237,7 @@ var drawArc = function drawArc(renderer, x1, x2, pitch1, pitch2, above, klass, i
     ret = renderer.paper.path({
       path: pathString,
       stroke: "none",
-      fill: renderer.foregroundColor,
+      fill: renderer.slurColor || renderer.foregroundColor,
       'class': renderer.controller.classes.generate(klass),
       "data-name": isTie ? "tie" : "slur"
     });
@@ -25534,6 +25544,7 @@ EngraverController.prototype.engraveABC = function (abctunes, tuneNumber, lineOf
     if (tuneNumber === undefined) tuneNumber = i;
     this.getFontAndAttr = new GetFontAndAttr(abctunes[i].formatting, this.classes);
     this.getTextSize = new GetTextSize(this.getFontAndAttr, this.renderer.paper);
+    this.renderer.slurColor = abctunes[i].formatting.slurColor;
     this.engraveTune(abctunes[i], tuneNumber, lineOffset);
   }
 };
