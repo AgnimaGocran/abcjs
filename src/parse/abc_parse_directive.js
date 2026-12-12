@@ -861,11 +861,14 @@ var parseDirective = {};
 				}
 				return null;
 			case "voicecolor":
-				if (tokens.length !== 1) // this could either be of type alpha or quote, but it's ok if it is a number
+				// Цвет — CSS-значение: красное имя (red), hex (#009EE3) или
+				// функция rgb(...). Токенизатор режет hex/функции на несколько
+				// токенов, поэтому склеиваем их без пробелов обратно.
+				if (tokens.length === 0)
 					return "voicecolor requires one string as a parameter";
-				var voiceColor = tokens.shift();
+				var voiceColor = tokens.map(function (token) { return token.token; }).join('');
 				if (multilineVars.currentVoice) {
-					multilineVars.currentVoice.color = voiceColor.token;
+					multilineVars.currentVoice.color = voiceColor;
 					tuneBuilder.changeVoiceColor(multilineVars.currentVoice.color);
 				}
 				return null;
